@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fidelity Card - Bar Vago</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #8B2635 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            background: white;
+            padding: 30px 20px 25px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .logo-container {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-svg {
+            width: 280px;
+            height: auto;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: #1a1a1a;
+            font-weight: 500;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: #8B2635;
+            border-color: #8B2635;
+            transform: scale(1.05);
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .category {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .category:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .category-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .category-progress {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #8B2635;
+        }
+
+        .stamps-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stamp {
+            aspect-ratio: 1;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        .stamp.filled {
+            background: linear-gradient(135deg, #1a1a1a 0%, #8B2635 100%);
+            border-color: #8B2635;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(139, 38, 53, 0.3);
+        }
+
+        .reward-status {
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .reward-status.available {
+            background: linear-gradient(135deg, #8B2635 0%, #a53545 100%);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .reward-status.progress {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .qr-section {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #8B2635;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #8B2635;
+        }
+
+        .qr-placeholder {
+            font-size: 4em;
+            color: #8B2635;
+        }
+
+        .customer-id {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .customer-id strong {
+            color: #8B2635;
+        }
+
+        /* Barista Panel Styles */
+        .scanner-section {
+            text-align: center;
+        }
+
+        .scanner-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #8B2635;
+            border-radius: 12px;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .scanner-input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            box-shadow: 0 0 0 3px rgba(139, 38, 53, 0.1);
+        }
+
+        .category-buttons {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .add-stamp-btn {
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .add-stamp-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .add-stamp-btn.coffee {
+            background: linear-gradient(135deg, #1a1a1a 0%, #3d3d3d 100%);
+        }
+
+        .add-stamp-btn.breakfast {
+            background: linear-gradient(135deg, #8B2635 0%, #a53545 100%);
+        }
+
+        .add-stamp-btn.aperitivo {
+            background: linear-gradient(135deg, #4a4a4a 0%, #2d2d2d 100%);
+        }
+
+        .add-stamp-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .message.info {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: 2px solid #dc3545;
+            background: white;
+            color: #dc3545;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .new-customer-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #8B2635;
+        }
+
+        .new-customer-section h3 {
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #8B2635;
+        }
+
+        .create-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #8B2635 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 38, 53, 0.4);
+        }
+
+        .barista-info {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #8B2635;
+        }
+
+        .barista-info p {
+            margin: 5px 0;
+            color: #333;
+        }
+
+        .barista-info strong {
+            color: #8B2635;
+        }
+
+        .reward-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #8B2635;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <svg class="logo-svg" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+                    <!-- V -->
+                    <path d="M 30 20 L 60 100 L 70 100 L 100 20 L 85 20 L 65 80 L 45 20 Z" fill="#1a1a1a"/>
+                    
+                    <!-- A -->
+                    <path d="M 120 100 L 135 60 L 165 60 L 180 100 L 195 100 L 160 20 L 140 20 L 105 100 Z M 142 50 L 150 30 L 158 50 Z" fill="#1a1a1a"/>
+                    
+                    <!-- G -->
+                    <path d="M 230 30 C 210 30 200 40 200 60 C 200 80 210 90 230 90 C 245 90 255 85 260 75 L 260 60 L 235 60 L 235 70 L 248 70 C 245 78 240 80 230 80 C 215 80 212 70 212 60 C 212 50 215 40 230 40 C 240 40 245 43 250 50 L 262 45 C 255 33 245 30 230 30 Z" fill="#1a1a1a"/>
+                    
+                    <!-- O (red circle) -->
+                    <circle cx="320" cy="55" r="35" fill="none" stroke="#8B2635" stroke-width="12"/>
+                    
+                    <!-- Red dot -->
+                    <rect x="365" y="85" width="15" height="15" fill="#8B2635"/>
+                </svg>
+            </div>
+            <p>La tua Fidelity Card Digitale</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('customer')">👤 Cliente</button>
+            <button class="mode-btn" onclick="switchMode('barista')">🎯 Barista</button>
+        </div>
+
+        <!-- Customer View -->
+        <div id="customerView" class="card">
+            <div id="customerContent"></div>
+        </div>
+
+        <!-- Barista View -->
+        <div id="baristaView" class="card" style="display: none;">
+            <h2 style="margin-bottom: 20px; color: #1a1a1a;">Pannello Barista</h2>
+            
+            <div class="scanner-section">
+                <input 
+                    type="text" 
+                    id="customerIdInput" 
+                    class="scanner-input" 
+                    placeholder="ID Cliente (es: VAGO-1234)"
+                    onkeyup="handleCustomerIdInput(event)"
+                >
+                
+                <div id="customerInfo"></div>
+                
+                <div class="category-buttons" id="stampButtons" style="display: none;">
+                    <button class="add-stamp-btn coffee" onclick="addStamp('coffee')">
+                        ☕ Aggiungi Timbro Caffè
+                    </button>
+                    <button class="add-stamp-btn breakfast" onclick="addStamp('breakfast')">
+                        🥐 Aggiungi Timbro Colazione
+                    </button>
+                    <button class="add-stamp-btn aperitivo" onclick="addStamp('aperitivo')">
+                        🍹 Aggiungi Timbro Aperitivo
+                    </button>
+                    <button class="reset-btn" onclick="resetCustomer()">
+                        🔄 Reset Cliente (usa con cautela)
+                    </button>
+                </div>
+                
+                <div id="baristaMessage"></div>
+            </div>
+
+            <div class="new-customer-section">
+                <h3>Nuovo Cliente</h3>
+                <div class="input-group">
+                    <label>Nome Cliente (opzionale)</label>
+                    <input type="text" id="newCustomerName" placeholder="Mario Rossi">
+                </div>
+                <button class="create-btn" onclick="createNewCustomer()">
+                    ➕ Crea Nuova Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CATEGORIES = {
+            coffee: { name: 'Caffè', max: 10, reward: '1 Caffè Gratis', icon: '☕' },
+            breakfast: { name: 'Colazioni', max: 8, reward: '1 Colazione Gratis', icon: '🥐' },
+            aperitivo: { name: 'Aperitivi', max: 6, reward: '1 Aperitivo Gratis', icon: '🍹' }
+        };
+
+        let currentCustomerId = null;
+        let currentMode = 'customer';
+
+        // Initialize
+        async function init() {
+            currentCustomerId = getOrCreateCustomerId();
+            await loadCustomerData();
+            renderCustomerView();
+        }
+
+        function getOrCreateCustomerId() {
+            let id = localStorage.getItem('barvago_customer_id');
+            if (!id) {
+                id = 'VAGO-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                localStorage.setItem('barvago_customer_id', id);
+            }
+            return id;
+        }
+
+        async function loadCustomerData() {
+            try {
+                const result = await window.storage.get(currentCustomerId);
+                if (!result) {
+                    await saveCustomerData({
+                        id: currentCustomerId,
+                        name: '',
+                        stamps: { coffee: 0, breakfast: 0, aperitivo: 0 },
+                        rewards: { coffee: 0, breakfast: 0, aperitivo: 0 },
+                        created: new Date().toISOString()
+                    });
+                }
+            } catch (error) {
+                await saveCustomerData({
+                    id: currentCustomerId,
+                    name: '',
+                    stamps: { coffee: 0, breakfast: 0, aperitivo: 0 },
+                    rewards: { coffee: 0, breakfast: 0, aperitivo: 0 },
+                    created: new Date().toISOString()
+                });
+            }
+        }
+
+        async function getCustomerData(customerId = currentCustomerId) {
+            try {
+                const result = await window.storage.get(customerId);
+                return result ? JSON.parse(result.value) : null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        async function saveCustomerData(data) {
+            await window.storage.set(data.id, JSON.stringify(data));
+        }
+
+        function renderCustomerView() {
+            getCustomerData().then(data => {
+                if (!data) return;
+
+                let html = '';
+                
+                for (let [key, cat] of Object.entries(CATEGORIES)) {
+                    const stamps = data.stamps[key] || 0;
+                    const hasReward = stamps >= cat.max;
+                    
+                    html += `
+                        <div class="category">
+                            <div class="category-header">
+                                <div class="category-title">${cat.icon} ${cat.name}</div>
+                                <div class="category-progress">${stamps}/${cat.max}</div>
+                            </div>
+                            <div class="stamps-grid">
+                                ${Array(cat.max).fill(0).map((_, i) => 
+                                    `<div class="stamp ${i < stamps ? 'filled' : ''}">${i < stamps ? cat.icon : ''}</div>`
+                                ).join('')}
+                            </div>
+                            <div class="reward-status ${hasReward ? 'available' : 'progress'}">
+                                ${hasReward ? `🎉 ${cat.reward} DISPONIBILE!` : `Ancora ${cat.max - stamps} per ${cat.reward}`}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="qr-section">
+                        <h3 style="margin-bottom: 10px; color: #1a1a1a;">Il Tuo Codice Cliente</h3>
+                        <p style="color: #666; margin-bottom: 15px;">Mostra questo al barista per ricevere i timbri</p>
+                        <div class="qr-code">
+                            <div class="qr-placeholder">☕</div>
+                        </div>
+                        <div class="customer-id">
+                            <strong>ID:</strong> ${data.id}
+                            ${data.name ? `<br><strong>Nome:</strong> ${data.name}` : ''}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('customerContent').innerHTML = html;
+            });
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (mode === 'customer') {
+                document.getElementById('customerView').style.display = 'block';
+                document.getElementById('baristaView').style.display = 'none';
+                renderCustomerView();
+            } else {
+                document.getElementById('customerView').style.display = 'none';
+                document.getElementById('baristaView').style.display = 'block';
+                document.getElementById('customerIdInput').value = '';
+                document.getElementById('customerInfo').innerHTML = '';
+                document.getElementById('stampButtons').style.display = 'none';
+                document.getElementById('baristaMessage').innerHTML = '';
+            }
+        }
+
+        async function handleCustomerIdInput(event) {
+            const input = event.target.value.trim().toUpperCase();
+            
+            if (event.key === 'Enter' && input) {
+                await loadCustomerForBarista(input);
+            }
+        }
+
+        async function loadCustomerForBarista(customerId) {
+            const data = await getCustomerData(customerId);
+            
+            if (!data) {
+                document.getElementById('customerInfo').innerHTML = `
+                    <div class="message error">❌ Cliente non trovato. ID: ${customerId}</div>
+                `;
+                document.getElementById('stampButtons').style.display = 'none';
+                return;
+            }
+
+            let infoHtml = '<div class="message success">✅ Cliente trovato!</div>';
+            infoHtml += '<div class="barista-info">';
+            
+            if (data.name) {
+                infoHtml += `<p style="font-size: 1.2em; font-weight: 600; margin-bottom: 10px;">👤 ${data.name}</p>`;
+            }
+            
+            infoHtml += `<p><strong>ID:</strong> ${data.id}</p><hr style="margin: 10px 0; border: none; border-top: 1px solid #ddd;">`;
+            
+            for (let [key, cat] of Object.entries(CATEGORIES)) {
+                const stamps = data.stamps[key] || 0;
+                const hasReward = stamps >= cat.max;
+                infoHtml += `
+                    <p>
+                        ${cat.icon} <strong>${cat.name}:</strong> ${stamps}/${cat.max}
+                        ${hasReward ? '<span class="reward-badge">PREMIO!</span>' : ''}
+                    </p>
+                `;
+            }
+            
+            infoHtml += '</div>';
+            
+            document.getElementById('customerInfo').innerHTML = infoHtml;
+            document.getElementById('stampButtons').style.display = 'block';
+        }
+
+        async function addStamp(category) {
+            const customerId = document.getElementById('customerIdInput').value.trim().toUpperCase();
+            const data = await getCustomerData(customerId);
+            
+            if (!data) return;
+
+            const cat = CATEGORIES[category];
+            const currentStamps = data.stamps[category];
+
+            if (currentStamps >= cat.max) {
+                data.stamps[category] = 0;
+                data.rewards[category] = (data.rewards[category] || 0) + 1;
+                await saveCustomerData(data);
+                
+                showBaristaMessage(`🎉 ${cat.reward} riscattato! Contatore azzerato.`, 'success');
+            } else {
+                data.stamps[category]++;
+                await saveCustomerData(data);
+                
+                const remaining = cat.max - data.stamps[category];
+                if (remaining === 0) {
+                    showBaristaMessage(`✅ Timbro aggiunto! 🎉 ${cat.reward} disponibile!`, 'info');
+                } else {
+                    showBaristaMessage(`✅ Timbro aggiunto! Mancano ${remaining} per il premio.`, 'success');
+                }
+            }
+
+            await loadCustomerForBarista(customerId);
+        }
+
+        async function resetCustomer() {
+            const customerId = document.getElementById('customerIdInput').value.trim().toUpperCase();
+            
+            if (!confirm('Sei sicuro di voler azzerare tutti i timbri di questo cliente?')) {
+                return;
+            }
+
+            const data = await getCustomerData(customerId);
+            if (data) {
+                data.stamps = { coffee: 0, breakfast: 0, aperitivo: 0 };
+                await saveCustomerData(data);
+                showBaristaMessage('✅ Cliente azzerato.', 'info');
+                await loadCustomerForBarista(customerId);
+            }
+        }
+
+        async function createNewCustomer() {
+            const name = document.getElementById('newCustomerName').value.trim();
+            const newId = 'VAGO-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            
+            await saveCustomerData({
+                id: newId,
+                name: name,
+                stamps: { coffee: 0, breakfast: 0, aperitivo: 0 },
+                rewards: { coffee: 0, breakfast: 0, aperitivo: 0 },
+                created: new Date().toISOString()
+            });
+
+            document.getElementById('newCustomerName').value = '';
+            document.getElementById('customerIdInput').value = newId;
+            
+            showBaristaMessage(`✅ Nuova card creata! ID: ${newId}`, 'success');
+            
+            await loadCustomerForBarista(newId);
+        }
+
+        function showBaristaMessage(text, type) {
+            const messageDiv = document.getElementById('baristaMessage');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 4000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
